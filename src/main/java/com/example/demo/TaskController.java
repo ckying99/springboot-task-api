@@ -1,34 +1,45 @@
 package com.example.demo;
 
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import java.util.ArrayList;
 import java.util.List;
-import com.example.demo.Task;
-
+ 
+import org.springframework.beans.factory.annotation.Autowired;
+import java.util.Optional;
 @RestController
 public class TaskController {
 
-    private List<Task> tasks = new ArrayList<>();
+    @Autowired
+    private TaskService taskService;
 
     @GetMapping("/tasks")
     public List<Task> getTasks(){
-        return tasks;
+        return taskService.getTasks();
     }
+    
     @PostMapping("/tasks")
     public Task addTask(@RequestBody Task task) {
-      tasks.add(task);
-      return task;
+        return taskService.addTask(task); 
+    
     }
+
     @PutMapping("/tasks/{id}")
-    public Task editTask(@PathVariable("id") String id, @RequestBody Task task) {
-        for (int i = 0; i < tasks.size(); i++) {
-            if (tasks.get(i).getId().equals(id)) {
-                tasks.get(i).setTitle(task.getTitle());
-                tasks.get(i).setDone(task.isDone());
-                return tasks.get(i);
-            }
+    public ResponseEntity<Task> editTask(@PathVariable("id") String id,@RequestBody Task task) {
+        Optional<Task> foundTask = taskService.editTask(id,task);
+        
+        if (foundTask.isPresent()){
+            return ResponseEntity.ok(foundTask.get());
         }
-        return task;
+        return ResponseEntity.notFound().build();
+    }
+
+    @DeleteMapping("/tasks/{id}")
+    public ResponseEntity<String> deleteTask(@PathVariable("id") String id){
+        Optional<Task> deletedTask = taskService.deleteTask(id);
+        if (deletedTask.isPresent()){
+            return ResponseEntity.noContent().build();
+        }
+        return ResponseEntity.notFound().build();
     }
     
 }

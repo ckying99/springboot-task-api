@@ -1,6 +1,12 @@
 package com.example.demo;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+
+@Entity //tells JPA that this is a database entity
 
 public class Task {
+
+    @Id
     private String id;
     private String title;
     private boolean done;
